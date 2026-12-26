@@ -22,3 +22,17 @@ This is a freshly generated Spring Boot 4.2 project with no domain code yet: onl
 
 - The only runtime dependency is the plain `spring-boot-starter`. There is no web starter, so the app starts its context and exits immediately; that is expected, not a failure. Adding HTTP endpoints or persistence means adding the relevant starter to `pom.xml` first.
 - The empty `<licenses>`, `<developers>` and `<scm>` elements in `pom.xml` are intentional: they stop those values being inherited from the Spring Boot parent POM.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are local markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default roles: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
