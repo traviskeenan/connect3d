@@ -61,3 +61,12 @@ Do all of this for 1.0.0 and after engine or Java upgrades. For smaller updates,
 - Code signing. If the macOS steps put people off, Apple's $99 a year is the first thing to reconsider.
 - Installers, and checking for updates from inside the game.
 - A licence for the game's own code.
+
+## Comments
+
+**2026-12-27, Claude:** Built the packaging script, release workflow, release page instructions, icon and version in the title. The Linux download is 67 MB (149 MB unpacked). Extracted to a fresh folder, it opened, drew the board correctly and showed "Connect3D 1.0.0"; a game has not been played in it yet.
+
+- Not run yet: the workflow, and so the Windows and macOS downloads. A pull request that changes the packaging builds all three without publishing, and tries opening the game on Windows and macOS.
+- Travis approved the icon.
+- On Linux, the engine doesn't set the window icon under Wayland, and an unpacked program has no icon in the file manager. Check 2's icon applies to Windows and macOS only.
+- The engine draws through ANGLE by default rather than the system's OpenGL. It still opens its window on the calling thread, so the macOS option is still included.
