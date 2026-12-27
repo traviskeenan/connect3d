@@ -15,7 +15,7 @@ class BlockingComputerPlayer implements ComputerPlayer {
 
 	@Override
 	public Peg choosePeg(Board board) {
-		List<Peg> open = Peg.ALL.stream().filter(peg -> !board.isFull(peg)).toList();
+		List<Peg> open = board.openPegs();
 		return pegCompletingLine(board, open, Player.COMPUTER)
 				.or(() -> pegCompletingLine(board, open, Player.HUMAN))
 				.orElseGet(() -> {

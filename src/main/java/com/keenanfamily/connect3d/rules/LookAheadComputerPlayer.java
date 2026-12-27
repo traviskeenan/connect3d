@@ -21,7 +21,8 @@ class LookAheadComputerPlayer implements ComputerPlayer {
 
 	/**
 	 * How far ahead to look. Fixed, rather than as far as time allows, so that Expert is equally strong
-	 * on every computer. Each extra drop takes several times longer.
+	 * on every computer. Each extra drop takes several times longer:
+	 * on the computer it was tuned on, looking 7 ahead took up to 0.7 seconds and 8 up to 4.5.
 	 */
 	private static final int DROPS_AHEAD = 7;
 
@@ -53,7 +54,7 @@ class LookAheadComputerPlayer implements ComputerPlayer {
 	public Peg choosePeg(Board board) {
 		long computer = pieces(board, Player.COMPUTER);
 		long human = pieces(board, Player.HUMAN);
-		long open = open(computer, human);
+		long open = openSpaces(computer, human);
 		long completing = completing(computer, open);
 		long candidates = completing != 0 ? completing : blockingOrAny(human, open);
 
@@ -84,7 +85,7 @@ class LookAheadComputerPlayer implements ComputerPlayer {
 	 * if it is between {@code alpha} and {@code beta}; otherwise only known to be outside them.
 	 */
 	private static int score(long own, long other, int dropsLeft, int alpha, int beta) {
-		long open = open(own, other);
+		long open = openSpaces(own, other);
 		if (open == 0) {
 			return 0;
 		}
@@ -110,7 +111,7 @@ class LookAheadComputerPlayer implements ComputerPlayer {
 	}
 
 	/** The spaces where a piece could land. */
-	private static long open(long own, long other) {
+	private static long openSpaces(long own, long other) {
 		long taken = own | other;
 		// Shifting by a layer gives the spaces on top of pieces; the lowest layer needs nothing beneath it
 		return (taken << Peg.ALL.size() | LOWEST_LAYER) & ~taken;

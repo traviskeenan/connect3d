@@ -1,6 +1,6 @@
 # Add smarter difficulties
 
-Status: ready-for-agent
+Status: resolved
 
 The computer drops at random, so it is easy to beat. Add three harder difficulties and a way to choose between all four. Terms are defined in `CONTEXT.md`.
 
@@ -42,3 +42,9 @@ Each difficulty has its own tally, and the screen shows the current one's. Switc
 ## Out of scope
 
 - A start screen, saved settings or saved results.
+
+## Comments
+
+**2026-12-27, Claude:** Built. Expert looks 7 drops ahead. Over 180 automated games on the development computer it won every one, against Easy, Medium and Hard; its longest choice took 0.7 seconds and most took under 0.1. Looking 8 ahead took up to 4.5 seconds.
+
+Checked in the running game with a script that sent simulated mouse events: all four buttons switch as described; changing difficulty while a piece falls, or clicking New game while Expert is choosing, leaves the new board empty; tallies return on switching back; the slowest frame while the computer was choosing took 7 milliseconds. The board also rotated while Expert was choosing.

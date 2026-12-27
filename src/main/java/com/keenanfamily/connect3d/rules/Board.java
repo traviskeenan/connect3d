@@ -1,6 +1,7 @@
 package com.keenanfamily.connect3d.rules;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -36,6 +37,11 @@ public class Board {
 			}
 		}
 		return Optional.empty();
+	}
+
+	/** The pegs that aren't full. */
+	List<Peg> openPegs() {
+		return Peg.ALL.stream().filter(peg -> !isFull(peg)).toList();
 	}
 
 	public boolean isFull(Peg peg) {

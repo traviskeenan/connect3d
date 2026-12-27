@@ -14,7 +14,7 @@ class RandomComputerPlayer implements ComputerPlayer {
 
 	@Override
 	public Peg choosePeg(Board board) {
-		List<Peg> open = Peg.ALL.stream().filter(peg -> !board.isFull(peg)).toList();
+		List<Peg> open = board.openPegs();
 		return open.get(random.nextInt(open.size()));
 	}
 }
