@@ -35,14 +35,14 @@ public class GameController implements RawInputListener {
 
 	private final Match match;
 	private final ComputerPlayer computer;
-	private final BoardView board;
+	private final BoardView boardView;
 	private final OrbitCamera orbit;
 	private final Hud hud;
 	private final Camera camera;
 
 	private float clock;
 	private float computerDropsAt;
-	private Space latestDrop;
+	private Space latestSpace;
 
 	private int mouseX = -1;
 	private int mouseY = -1;
@@ -54,11 +54,11 @@ public class GameController implements RawInputListener {
 	private Peg lastClickedPeg;
 	private float lastClickAt;
 
-	public GameController(Match match, ComputerPlayer computer, BoardView board, OrbitCamera orbit, Hud hud,
+	public GameController(Match match, ComputerPlayer computer, BoardView boardView, OrbitCamera orbit, Hud hud,
 			Camera camera) {
 		this.match = match;
 		this.computer = computer;
-		this.board = board;
+		this.boardView = boardView;
 		this.orbit = orbit;
 		this.hud = hud;
 		this.camera = camera;
@@ -70,14 +70,14 @@ public class GameController implements RawInputListener {
 		clock += seconds;
 		hud.layOut(camera.getWidth(), camera.getHeight());
 
-		boolean wasFalling = board.isPieceFalling();
-		board.update(seconds);
-		if (wasFalling && !board.isPieceFalling()) {
+		boolean wasFalling = boardView.isPieceFalling();
+		boardView.update(seconds);
+		if (wasFalling && !boardView.isPieceFalling()) {
 			pieceLanded();
 		}
 
 		Game game = match.game();
-		if (!game.isOver() && game.turn() == Player.COMPUTER && !board.isPieceFalling() && clock >= computerDropsAt) {
+		if (!game.isOver() && game.turn() == Player.COMPUTER && !boardView.isPieceFalling() && clock >= computerDropsAt) {
 			drop(computer.choosePeg(game.board()));
 		}
 		updatePointer();
@@ -94,22 +94,26 @@ public class GameController implements RawInputListener {
 
 	private void drop(Peg peg) {
 		Player player = match.game().turn();
-		board.hidePreview();
-		board.clearMark();
-		latestDrop = match.game().drop(peg);
-		board.drop(latestDrop, player);
+		boardView.hidePreview();
+		boardView.clearMark();
+		latestSpace = match.game().drop(peg);
+		boardView.drop(latestSpace, player);
+		if (player == Player.HUMAN && !match.game().isOver()) {
+			hud.setStatus("Computer's turn");
+		}
 	}
 
 	private void pieceLanded() {
 		Game game = match.game();
+		boolean computerDropped = game.turn() == Player.HUMAN;
+		if (computerDropped) {
+			boardView.markLatest(latestSpace);
+		}
 		if (game.isOver()) {
 			showResult(game);
-			return;
+		} else {
+			startTurn();
 		}
-		if (game.turn() == Player.HUMAN) {
-			board.markLatest(latestDrop);
-		}
-		startTurn();
 	}
 
 	private void showResult(Game game) {
@@ -121,13 +125,13 @@ public class GameController implements RawInputListener {
 			Set<Space> winning = game.winningLines().stream()
 					.flatMap(line -> line.spaces().stream())
 					.collect(Collectors.toSet());
-			board.highlightWin(winning);
+			boardView.highlightWin(winning);
 		}
 	}
 
 	private void newGame() {
 		match.newGame();
-		board.clear();
+		boardView.clear();
 		lastClickedPeg = null;
 		hud.setTally(match.tally());
 		startTurn();
@@ -135,7 +139,7 @@ public class GameController implements RawInputListener {
 
 	private boolean humanMayDrop() {
 		Game game = match.game();
-		return !game.isOver() && game.turn() == Player.HUMAN && !board.isPieceFalling();
+		return !game.isOver() && game.turn() == Player.HUMAN && !boardView.isPieceFalling();
 	}
 
 	/** Runs every frame, since the board can turn or change under a mouse that is still. */
@@ -145,7 +149,7 @@ public class GameController implements RawInputListener {
 		Optional<Space> landing = humanMayDrop() && !dragging
 				? pegUnderMouse().flatMap(match.game().board()::landingSpace)
 				: Optional.empty();
-		landing.ifPresentOrElse(board::showPreview, board::hidePreview);
+		landing.ifPresentOrElse(boardView::showPreview, boardView::hidePreview);
 	}
 
 	private Optional<Peg> pegUnderMouse() {
@@ -155,7 +159,7 @@ public class GameController implements RawInputListener {
 		Vector2f mouse = new Vector2f(mouseX, mouseY);
 		Vector3f near = camera.getWorldCoordinates(mouse, 0);
 		Vector3f far = camera.getWorldCoordinates(mouse, 1);
-		return board.pegAt(new Ray(near, far.subtractLocal(near).normalizeLocal()));
+		return boardView.pegAt(new Ray(near, far.subtractLocal(near).normalizeLocal()));
 	}
 
 	private void clicked() {

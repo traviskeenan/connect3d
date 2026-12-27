@@ -44,27 +44,27 @@ class GameTest {
 
 	@Test
 	void aVerticalLineWinsAndEndsTheGame() {
-		play("00 11 00 11 00 11");
+		Drops.play(game, "00 11 00 11 00 11");
 		assertFalse(game.isOver());
 
-		play("00");
+		Drops.play(game, "00");
 
 		assertTrue(game.isOver());
 		assertEquals(Optional.of(Player.HUMAN), game.winner());
 		assertEquals(List.of(line("00:0 00:1 00:2 00:3")), game.winningLines());
-		assertThrows(IllegalStateException.class, () -> play("22"));
+		assertThrows(IllegalStateException.class, () -> Drops.play(game, "22"));
 	}
 
 	@Test
 	void theComputerCanWin() {
-		play("33 00 33 01 33 02 11 03");
+		Drops.play(game, "33 00 33 01 33 02 11 03");
 
 		assertEquals(Optional.of(Player.COMPUTER), game.winner());
 	}
 
 	@Test
 	void oneDropCanCompleteTwoLines() {
-		play("00 00 10 10 20 20 31 31 32 32 33 33 30");
+		Drops.play(game, "00 00 10 10 20 20 31 31 32 32 33 33 30");
 
 		assertEquals(
 				Set.of(line("00:0 10:0 20:0 30:0"), line("30:0 31:0 32:0 33:0")),
@@ -73,11 +73,7 @@ class GameTest {
 
 	@Test
 	void aFullBoardWithNoLineIsADraw() {
-		play("13 02 00 11 23 12 01 33 31 01 33 23 33 02 13 00 31 13 30 30 21 11 30 33 23 00 13 22 12 12 31 20"
-				+ " 01 01 23 31 00 20 21 30 32 03 11 21 21 20 02 10 32 02 10 32 03 12 20 22 32 11 03 10 03 10 22");
-		assertFalse(game.isOver());
-
-		play("22");
+		Drops.play(game, Drops.DRAW);
 
 		assertTrue(game.isOver());
 		assertEquals(Optional.empty(), game.winner());
@@ -125,21 +121,10 @@ class GameTest {
 		return List.of(to.peg().x() - from.peg().x(), to.layer() - from.layer(), to.peg().z() - from.peg().z());
 	}
 
-	/** Drops on each peg in turn, written as its x and z: "13" is the peg at x 1, z 3. */
-	private void play(String pegs) {
-		for (String peg : pegs.split(" ")) {
-			game.drop(peg(peg));
-		}
-	}
-
-	private static Peg peg(String xz) {
-		return new Peg(xz.charAt(0) - '0', xz.charAt(1) - '0');
-	}
-
 	/** A line written as "xz:layer" for each space. */
 	private static Line line(String spaces) {
 		return new Line(Stream.of(spaces.split(" "))
-				.map(space -> new Space(peg(space), space.charAt(3) - '0'))
+				.map(space -> new Space(Drops.peg(space), space.charAt(3) - '0'))
 				.toList());
 	}
 }

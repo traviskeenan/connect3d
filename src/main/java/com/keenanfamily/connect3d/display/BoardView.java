@@ -50,6 +50,7 @@ public class BoardView {
 	private final AssetManager assets;
 	private final Node node = new Node("board");
 	private final Node pointingTargets = new Node("pointing targets");
+	private final Map<Geometry, Peg> pegsByTarget = new HashMap<>();
 	private final Map<Peg, Material> pegMaterials = new HashMap<>();
 	private final Map<Space, Geometry> pieces = new HashMap<>();
 	private final Mesh pieceMesh = new Torus(40, 24, 0.24f, 0.34f);
@@ -104,8 +105,7 @@ public class BoardView {
 		if (hits.size() == 0) {
 			return Optional.empty();
 		}
-		String index = hits.getClosestCollision().getGeometry().getName();
-		return Optional.of(Peg.ALL.get(Integer.parseInt(index)));
+		return Optional.of(pegsByTarget.get(hits.getClosestCollision().getGeometry()));
 	}
 
 	/** Highlights the peg and shows where a piece dropped on it would land. */
@@ -206,12 +206,12 @@ public class BoardView {
 		node.attachChild(post);
 		pegMaterials.put(peg, post.getMaterial());
 
-		Geometry target = new Geometry(String.valueOf(Peg.ALL.indexOf(peg)),
-				new Cylinder(2, 16, POINTING_RADIUS, PEG_HEIGHT, true));
+		Geometry target = new Geometry("pointing target", new Cylinder(2, 16, POINTING_RADIUS, PEG_HEIGHT, true));
 		target.rotate(FastMath.HALF_PI, 0, 0);
 		target.setLocalTranslation(middle);
 		target.setMaterial(post.getMaterial());
 		pointingTargets.attachChild(target);
+		pegsByTarget.put(target, peg);
 	}
 
 	private Geometry pieceGeometry(String name, ColorRGBA color) {
@@ -222,7 +222,7 @@ public class BoardView {
 		Material material = new Material(assets, "Common/MatDefs/Light/Lighting.j3md");
 		material.setBoolean("UseMaterialColors", true);
 		setColor(material, color);
-		material.setColor("Specular", ColorRGBA.White.mult(0.35f));
+		material.setColor("Specular", scaled(ColorRGBA.White, 0.35f));
 		material.setFloat("Shininess", 48);
 		piece.setMaterial(material);
 		// Pieces don't receive shadows: on a surface this curved they show up as streaks

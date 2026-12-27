@@ -46,8 +46,8 @@ public class Hud {
 		status.setText(text);
 	}
 
-	public void setTally(Tally wins) {
-		tally.setText("You " + wins.humanWins() + "   Computer " + wins.computerWins() + "   Draws " + wins.draws());
+	public void setTally(Tally counts) {
+		tally.setText("You " + counts.humanWins() + "   Computer " + counts.computerWins() + "   Draws " + counts.draws());
 	}
 
 	public boolean isOverButton(float x, float y) {

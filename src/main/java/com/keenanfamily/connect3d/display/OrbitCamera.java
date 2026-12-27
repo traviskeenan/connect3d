@@ -4,7 +4,7 @@ import com.jme3.math.FastMath;
 import com.jme3.math.Vector3f;
 import com.jme3.renderer.Camera;
 
-/** Rotates the view around the board, which looks to the player as if the board itself is turning. */
+/** Rotates the view around the board, which looks on screen as if the board itself is turning. */
 public class OrbitCamera {
 
 	private static final Vector3f CENTER = new Vector3f(0, 0.8f, 0);
