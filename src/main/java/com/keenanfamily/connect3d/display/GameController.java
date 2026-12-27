@@ -2,6 +2,8 @@ package com.keenanfamily.connect3d.display;
 
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
 
 import com.jme3.input.KeyInput;
@@ -17,7 +19,9 @@ import com.jme3.math.Ray;
 import com.jme3.math.Vector2f;
 import com.jme3.math.Vector3f;
 import com.jme3.renderer.Camera;
+import com.keenanfamily.connect3d.rules.Board;
 import com.keenanfamily.connect3d.rules.ComputerPlayer;
+import com.keenanfamily.connect3d.rules.Difficulty;
 import com.keenanfamily.connect3d.rules.Game;
 import com.keenanfamily.connect3d.rules.Match;
 import com.keenanfamily.connect3d.rules.Peg;
@@ -34,7 +38,7 @@ public class GameController implements RawInputListener {
 	private static final float WHEEL_UNITS_PER_NOTCH = 120;
 
 	private final Match match;
-	private final ComputerPlayer computer;
+	private final RandomGenerator random;
 	private final BoardView boardView;
 	private final OrbitCamera orbit;
 	private final Hud hud;
@@ -42,26 +46,30 @@ public class GameController implements RawInputListener {
 
 	private float clock;
 	private float computerDropsAt;
+	/** The peg the computer is choosing for its current turn, or null if it isn't its turn. */
+	private CompletableFuture<Peg> computerChoice;
 	private Space latestSpace;
 
 	private int mouseX = -1;
 	private int mouseY = -1;
 	private boolean pressed;
-	private boolean pressedOnButton;
+	private Hud.Button pressedButton;
 	private boolean dragging;
 	private int pressX;
 	private int pressY;
 	private Peg lastClickedPeg;
 	private float lastClickAt;
 
-	public GameController(Match match, ComputerPlayer computer, BoardView boardView, OrbitCamera orbit, Hud hud,
+	public GameController(Match match, RandomGenerator random, BoardView boardView, OrbitCamera orbit, Hud hud,
 			Camera camera) {
 		this.match = match;
-		this.computer = computer;
+		this.random = random;
 		this.boardView = boardView;
 		this.orbit = orbit;
 		this.hud = hud;
 		this.camera = camera;
+		hud.onClick(this::newGame, this::changeDifficulty);
+		hud.setDifficulty(match.difficulty());
 		hud.setTally(match.tally());
 		startTurn();
 	}
@@ -76,9 +84,10 @@ public class GameController implements RawInputListener {
 			pieceLanded();
 		}
 
-		Game game = match.game();
-		if (!game.isOver() && game.turn() == Player.COMPUTER && !boardView.isPieceFalling() && clock >= computerDropsAt) {
-			drop(computer.choosePeg(game.board()));
+		if (computerChoice != null && computerChoice.isDone() && clock >= computerDropsAt) {
+			Peg peg = computerChoice.join();
+			computerChoice = null;
+			drop(peg);
 		}
 		updatePointer();
 	}
@@ -89,7 +98,15 @@ public class GameController implements RawInputListener {
 		} else {
 			hud.setStatus("Computer's turn");
 			computerDropsAt = clock + COMPUTER_PAUSE_SECONDS;
+			startChoosing();
 		}
+	}
+
+	/** Chooses on another thread, since Expert can take long enough to freeze the window. */
+	private void startChoosing() {
+		ComputerPlayer computer = match.difficulty().computerPlayer(random);
+		Board board = match.game().board().copy();
+		computerChoice = CompletableFuture.supplyAsync(() -> computer.choosePeg(board));
 	}
 
 	private void drop(Peg peg) {
@@ -131,6 +148,21 @@ public class GameController implements RawInputListener {
 
 	private void newGame() {
 		match.newGame();
+		showNewGame();
+	}
+
+	private void changeDifficulty(Difficulty difficulty) {
+		if (difficulty == match.difficulty()) {
+			return;
+		}
+		match.changeDifficulty(difficulty);
+		hud.setDifficulty(difficulty);
+		showNewGame();
+	}
+
+	private void showNewGame() {
+		// Forget any choice still being made, so it can't be dropped into the new game
+		computerChoice = null;
 		boardView.clear();
 		lastClickedPeg = null;
 		hud.setTally(match.tally());
@@ -144,8 +176,7 @@ public class GameController implements RawInputListener {
 
 	/** Runs every frame, since the board can turn or change under a mouse that is still. */
 	private void updatePointer() {
-		boolean overButton = hud.isOverButton(mouseX, mouseY);
-		hud.setButtonHovered(overButton && !dragging);
+		hud.setHovered(dragging ? Optional.empty() : hud.buttonAt(mouseX, mouseY));
 		Optional<Space> landing = humanMayDrop() && !dragging
 				? pegUnderMouse().flatMap(match.game().board()::landingSpace)
 				: Optional.empty();
@@ -153,7 +184,7 @@ public class GameController implements RawInputListener {
 	}
 
 	private Optional<Peg> pegUnderMouse() {
-		if (mouseX < 0 || hud.isOverButton(mouseX, mouseY)) {
+		if (mouseX < 0 || hud.buttonAt(mouseX, mouseY).isPresent()) {
 			return Optional.empty();
 		}
 		Vector2f mouse = new Vector2f(mouseX, mouseY);
@@ -163,9 +194,9 @@ public class GameController implements RawInputListener {
 	}
 
 	private void clicked() {
-		if (pressedOnButton) {
-			if (hud.isOverButton(mouseX, mouseY)) {
-				newGame();
+		if (pressedButton != null) {
+			if (hud.buttonAt(mouseX, mouseY).equals(Optional.of(pressedButton))) {
+				pressedButton.click();
 			}
 			return;
 		}
@@ -190,7 +221,7 @@ public class GameController implements RawInputListener {
 		if (event.getDeltaWheel() != 0) {
 			orbit.zoom(event.getDeltaWheel() / WHEEL_UNITS_PER_NOTCH);
 		}
-		if (!pressed || pressedOnButton) {
+		if (!pressed || pressedButton != null) {
 			return;
 		}
 		if (dragging) {
@@ -214,7 +245,7 @@ public class GameController implements RawInputListener {
 			dragging = false;
 			pressX = mouseX;
 			pressY = mouseY;
-			pressedOnButton = hud.isOverButton(mouseX, mouseY);
+			pressedButton = hud.buttonAt(mouseX, mouseY).orElse(null);
 		} else if (pressed) {
 			if (!dragging) {
 				clicked();

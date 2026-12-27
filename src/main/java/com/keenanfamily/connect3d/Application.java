@@ -18,7 +18,6 @@ import com.keenanfamily.connect3d.display.GameController;
 import com.keenanfamily.connect3d.display.Hud;
 import com.keenanfamily.connect3d.display.OrbitCamera;
 import com.keenanfamily.connect3d.rules.Match;
-import com.keenanfamily.connect3d.rules.RandomComputerPlayer;
 
 public class Application extends SimpleApplication {
 
@@ -57,8 +56,7 @@ public class Application extends SimpleApplication {
 		BoardView boardView = new BoardView(assetManager);
 		rootNode.attachChild(boardView.node());
 		Hud hud = new Hud(assetManager, guiFont, guiNode);
-		controller = new GameController(new Match(), new RandomComputerPlayer(new Random()),
-				boardView, new OrbitCamera(cam), hud, cam);
+		controller = new GameController(new Match(), new Random(), boardView, new OrbitCamera(cam), hud, cam);
 		inputManager.addRawInputListener(controller);
 	}
 

@@ -4,11 +4,11 @@ import java.util.List;
 import java.util.random.RandomGenerator;
 
 /** The simplest difficulty: any peg that isn't full, each equally likely. */
-public class RandomComputerPlayer implements ComputerPlayer {
+class RandomComputerPlayer implements ComputerPlayer {
 
 	private final RandomGenerator random;
 
-	public RandomComputerPlayer(RandomGenerator random) {
+	RandomComputerPlayer(RandomGenerator random) {
 		this.random = random;
 	}
 

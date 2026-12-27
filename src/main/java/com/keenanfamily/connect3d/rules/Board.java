@@ -12,6 +12,13 @@ public class Board {
 
 	private final Map<Space, Player> pieces = new HashMap<>();
 
+	/** A separate board with the same pieces, which later drops don't change. */
+	public Board copy() {
+		Board copy = new Board();
+		copy.pieces.putAll(pieces);
+		return copy;
+	}
+
 	static boolean inRange(int coordinate) {
 		return coordinate >= 0 && coordinate < SIZE;
 	}
@@ -33,6 +40,14 @@ public class Board {
 
 	public boolean isFull(Peg peg) {
 		return landingSpace(peg).isEmpty();
+	}
+
+	/** Whether this player's piece in this empty space would complete a line. */
+	boolean wouldCompleteLine(Space space, Player player) {
+		return Line.ALL.stream()
+				.filter(line -> line.spaces().contains(space))
+				.anyMatch(line -> line.spaces().stream()
+						.allMatch(other -> other.equals(space) || pieces.get(other) == player));
 	}
 
 	void put(Space space, Player player) {

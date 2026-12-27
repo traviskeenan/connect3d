@@ -1,6 +1,7 @@
 package com.keenanfamily.connect3d.rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,59 @@ class MatchTest {
 		assertEquals(new Tally(0, 0, 0), match.tally());
 		assertEquals(Player.HUMAN, match.game().turn());
 		assertTrue(match.game().board().pieceAt(new Space(new Peg(0, 0), 0)).isEmpty());
+	}
+
+	@Test
+	void aMatchOpensOnEasy() {
+		assertEquals(Difficulty.EASY, match.difficulty());
+	}
+
+	@Test
+	void eachDifficultyKeepsItsOwnTally() {
+		starterWins();
+
+		match.changeDifficulty(Difficulty.HARD);
+		assertEquals(Difficulty.HARD, match.difficulty());
+		assertEquals(new Tally(0, 0, 0), match.tally());
+
+		starterWins();
+		assertEquals(new Tally(0, 1, 0), match.tally());
+
+		match.changeDifficulty(Difficulty.EASY);
+		assertEquals(new Tally(1, 0, 0), match.tally());
+
+		match.changeDifficulty(Difficulty.HARD);
+		assertEquals(new Tally(0, 1, 0), match.tally());
+	}
+
+	@Test
+	void theStarterAlternatesAcrossDifficulties() {
+		starterWins();
+
+		match.changeDifficulty(Difficulty.MEDIUM);
+
+		assertEquals(Player.COMPUTER, match.game().turn());
+	}
+
+	@Test
+	void changingDifficultyAbandonsAnUnfinishedGame() {
+		match.game().drop(new Peg(0, 0));
+
+		match.changeDifficulty(Difficulty.EXPERT);
+
+		assertEquals(Player.HUMAN, match.game().turn());
+		assertTrue(match.game().board().pieceAt(new Space(new Peg(0, 0), 0)).isEmpty());
+		match.changeDifficulty(Difficulty.EASY);
+		assertEquals(new Tally(0, 0, 0), match.tally());
+	}
+
+	@Test
+	void choosingTheCurrentDifficultyKeepsTheGame() {
+		Game game = match.game();
+
+		match.changeDifficulty(Difficulty.EASY);
+
+		assertSame(game, match.game());
 	}
 
 	private void starterWins() {
