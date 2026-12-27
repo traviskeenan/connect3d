@@ -2,26 +2,33 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+Connect3D is a 3D Connect 4 desktop game, one person against the computer, written in plain Java on jMonkeyEngine (which runs on OpenGL). `CONTEXT.md` defines the terms used in the code; `docs/adr/` records why it is built this way.
+
 ## Commands
 
 Use the Maven wrapper. Requires JDK 25.
 
 ```bash
-./mvnw clean package                 # build the executable jar and run tests
-./mvnw spring-boot:run               # run the app
+./mvnw compile exec:exec             # run the game
 ./mvnw test                          # run all tests
-./mvnw test -Dtest=Connect3dApplicationTests                # one test class
-./mvnw test -Dtest=Connect3dApplicationTests#contextLoads   # one test method
+./mvnw test -Dtest=GameTest                              # one test class
+./mvnw test -Dtest=GameTest#everyOneOfThe76LinesWins     # one test method
 ```
 
 No linter or formatter is configured. Java sources and `pom.xml` are indented with tabs.
 
-## Current state
+## Architecture
 
-This is a freshly generated Spring Boot 4.2 project with no domain code yet: only the entry point (`Application`) and a context-load test. Update this file with the architecture once there is one.
+- **`rules`** is the game itself and must not import jMonkeyEngine or `display`. `Match` holds the current `Game`, the tally and who starts next; `Game.drop` is the only way to change a `Board`. All automated tests are here, through these public classes.
+- **`display`** draws the game and handles input. `GameController` connects the two: it turns mouse events into drops, asks the rules what is allowed, and paces the computer's turn. It has no automated tests, so check changes by running the game.
+- **`Application`** opens the window, sets up the lights and wires everything together.
 
-- The only runtime dependency is the plain `spring-boot-starter`. There is no web starter, so the app starts its context and exits immediately; that is expected, not a failure. Adding HTTP endpoints or persistence means adding the relevant starter to `pom.xml` first.
-- The empty `<licenses>`, `<developers>` and `<scm>` elements in `pom.xml` are intentional: they stop those values being inherited from the Spring Boot parent POM.
+Things that aren't obvious from one file:
+
+- The rules update as soon as a piece is dropped, while `BoardView` is still animating the fall. `GameController` waits for the piece to land before showing the result or starting the next turn.
+- The board never moves. `OrbitCamera` moves the camera around it, so world coordinates for pegs and spaces are fixed.
+- A new computer difficulty is a new `ComputerPlayer` implementation, passed to `GameController` in `Application`.
+- Gamma correction is turned off, so colors are plain sRGB values; don't use `setAsSrgb`. `ColorRGBA.mult` also scales alpha, which makes pieces see-through.
 
 ## Agent skills
 

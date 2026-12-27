@@ -69,3 +69,14 @@ The end of a game in which a player's drop fills one or more lines with their ow
 **Draw**:
 The end of a game in which all 64 spaces are filled and nobody has won.
 _Avoid_: Tie
+
+**Match**:
+The games played from opening the window to closing it. The human starts the first game, and the starter alternates after each finished one.
+_Avoid_: Session
+
+**Tally**:
+The count of the human's wins, the computer's wins and the draws in a match.
+_Avoid_: Score
+
+**Abandoned game**:
+A game replaced by a new one before it ended. It isn't counted in the tally, and the same player starts again.
