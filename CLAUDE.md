@@ -27,7 +27,8 @@ Things that aren't obvious from one file:
 
 - The rules update as soon as a piece is dropped, while `BoardView` is still animating the fall. `GameController` waits for the piece to land before showing the result or starting the next turn.
 - The board never moves. `OrbitCamera` moves the camera around it, so world coordinates for pegs and spaces are fixed.
-- A new computer difficulty is a new `ComputerPlayer` implementation, passed to `GameController` in `Application`.
+- `Difficulty` maps each difficulty to its `ComputerPlayer`. A new one also needs a label in `Hud`.
+- `GameController` runs `choosePeg` on another thread, on a copy of the board, because Expert can take long enough to freeze the window. A `ComputerPlayer` must therefore not keep mutable state between calls, apart from its random generator, which has to be thread-safe.
 - Gamma correction is turned off, so colors are plain sRGB values; don't use `setAsSrgb`. `ColorRGBA.mult` also scales alpha, which makes pieces see-through.
 
 ## Agent skills

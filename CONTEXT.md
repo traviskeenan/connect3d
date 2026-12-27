@@ -44,8 +44,20 @@ The see-through piece showing the space where a drop on the highlighted peg woul
 _Avoid_: Ghost, shadow
 
 **Difficulty**:
-How well the computer chooses its drops. The simplest difficulty picks at random among the pegs that aren't full.
+How well the computer chooses its drops. There are four, and a whole game is played at one of them. A match opens on Easy.
 _Avoid_: Level
+
+**Easy**:
+The difficulty that picks at random among the pegs that aren't full.
+
+**Medium**:
+The difficulty that completes a line when it can, otherwise blocks the human's line, otherwise picks at random.
+
+**Hard**:
+The difficulty that plays like Medium, but also avoids drops that would let the human complete a line directly on top.
+
+**Expert**:
+The difficulty that chooses by looking several drops ahead.
 
 ### Ending a game
 
@@ -75,8 +87,8 @@ The games played from opening the window to closing it. The human starts the fir
 _Avoid_: Session
 
 **Tally**:
-The count of the human's wins, the computer's wins and the draws in a match.
+The count of the human's wins, the computer's wins and the draws at one difficulty in a match. Each difficulty has its own.
 _Avoid_: Score
 
 **Abandoned game**:
-A game replaced by a new one before it ended. It isn't counted in the tally, and the same player starts again.
+A game replaced by a new one before it ended, including by a change of difficulty. It isn't counted in the tally, and the same player starts again.

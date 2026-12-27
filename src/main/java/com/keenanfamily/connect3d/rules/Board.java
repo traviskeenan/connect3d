@@ -1,6 +1,7 @@
 package com.keenanfamily.connect3d.rules;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -11,6 +12,13 @@ public class Board {
 	public static final int SIZE = 4;
 
 	private final Map<Space, Player> pieces = new HashMap<>();
+
+	/** A separate board with the same pieces, which later drops don't change. */
+	public Board copy() {
+		Board copy = new Board();
+		copy.pieces.putAll(pieces);
+		return copy;
+	}
 
 	static boolean inRange(int coordinate) {
 		return coordinate >= 0 && coordinate < SIZE;
@@ -31,8 +39,21 @@ public class Board {
 		return Optional.empty();
 	}
 
+	/** The pegs that aren't full. */
+	List<Peg> openPegs() {
+		return Peg.ALL.stream().filter(peg -> !isFull(peg)).toList();
+	}
+
 	public boolean isFull(Peg peg) {
 		return landingSpace(peg).isEmpty();
+	}
+
+	/** Whether this player's piece in this empty space would complete a line. */
+	boolean wouldCompleteLine(Space space, Player player) {
+		return Line.ALL.stream()
+				.filter(line -> line.spaces().contains(space))
+				.anyMatch(line -> line.spaces().stream()
+						.allMatch(other -> other.equals(space) || pieces.get(other) == player));
 	}
 
 	void put(Space space, Player player) {
