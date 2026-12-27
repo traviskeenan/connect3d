@@ -13,6 +13,7 @@ Use the Maven wrapper. Requires JDK 25.
 ./mvnw test                          # run all tests
 ./mvnw test -Dtest=GameTest                              # one test class
 ./mvnw test -Dtest=GameTest#everyOneOfThe76LinesWins     # one test method
+packaging/package.sh 1.0.0           # package the game for this system, into target/package/
 ```
 
 No linter or formatter is configured. Java sources and `pom.xml` are indented with tabs.
@@ -30,6 +31,10 @@ Things that aren't obvious from one file:
 - `Difficulty` maps each difficulty to its `ComputerPlayer`. A new one also needs a label in `Hud`.
 - `GameController` runs `choosePeg` on another thread, on a copy of the board, because Expert can take long enough to freeze the window. A `ComputerPlayer` must therefore not keep mutable state between calls, apart from its random generator, which has to be thread-safe.
 - Gamma correction is turned off, so colors are plain sRGB values; don't use `setAsSrgb`. `ColorRGBA.mult` also scales alpha, which makes pieces see-through.
+
+## Releases
+
+Pushing a tag such as `v1.0.0` runs `.github/workflows/release.yml`, which packages the game for each system and publishes a pre-release. The README has the steps. The tag sets the version; the one in `pom.xml` isn't used. `packaging/package.sh` removes other systems' native libraries by file name, so check it after upgrading the engine. After changing the icon in `packaging/MakeIcons.java`, run it and commit the results. When a library is added or upgraded, update `packaging/licenses/`.
 
 ## Agent skills
 

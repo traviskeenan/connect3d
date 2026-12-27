@@ -1,8 +1,13 @@
 package com.keenanfamily.connect3d;
 
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Random;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import javax.imageio.ImageIO;
 
 import com.jme3.app.SimpleApplication;
 import com.jme3.app.state.AppState;
@@ -27,7 +32,8 @@ public class Application extends SimpleApplication {
 		// No app states: this leaves out jMonkeyEngine's fly camera, debug keys and statistics
 		super(new AppState[0]);
 		AppSettings settings = new AppSettings(true);
-		settings.setTitle("Connect3D");
+		settings.setTitle(title());
+		addIcon(settings);
 		settings.setWindowSize(1280, 800);
 		settings.setResizable(true);
 		settings.setSamples(4);
@@ -43,6 +49,25 @@ public class Application extends SimpleApplication {
 	public static void main(String[] args) {
 		Logger.getLogger("com.jme3").setLevel(Level.WARNING);
 		new Application().start();
+	}
+
+	/** Includes the version in a packaged game, where jpackage's launcher sets this property. */
+	private static String title() {
+		String version = System.getProperty("jpackage.app-version");
+		return version == null ? "Connect3D" : "Connect3D " + version;
+	}
+
+	private static void addIcon(AppSettings settings) {
+		// On macOS the icon comes from the app itself, and loading an image here could start AWT, which can hang
+		// when the game runs on the main thread
+		if (System.getProperty("os.name").startsWith("Mac")) {
+			return;
+		}
+		try {
+			settings.setIcons(new BufferedImage[] {ImageIO.read(Application.class.getResource("/icon.png"))});
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	@Override
